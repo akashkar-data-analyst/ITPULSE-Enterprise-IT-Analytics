@@ -1126,7 +1126,7 @@ INNER JOIN project_expenses pe
 GROUP BY p.project_id, p.project_name
 ORDER BY total_expense DESC;
 
--- Q16 — যেসব employee কোনো project-এ assigned আছে
+-- Q16 — Have project assigned
 SELECT
     e.employee_code,
     e.first_name,
@@ -1136,7 +1136,7 @@ WHERE e.employee_id IN (
     SELECT employee_id
     FROM employee_projects
 );
--- Q17 — যেসব employee কোনো project-এ assigned নেই
+-- Q17 — No priject assigning
 SELECT
     e.employee_code,
     e.first_name,
@@ -1146,7 +1146,7 @@ WHERE e.employee_id NOT IN (
     SELECT employee_id
     FROM employee_projects
 );
--- Q18 — যেসব project-এ 2 জনের বেশি employee আছে
+-- Q18 — greater then 2 employee
 SELECT
     p.project_name
 FROM projects p
@@ -1156,7 +1156,7 @@ WHERE p.project_id IN (
     GROUP BY project_id
     HAVING COUNT(employee_id) > 2
 );
---Q19 — যেসব project-এর expense আছে
+--Q19 — project expanse
 SELECT
     p.project_name
 FROM projects p
@@ -1196,7 +1196,6 @@ INNER JOIN projects p
     ON pt.project_id = p.project_id
 ORDER BY pt.team_size DESC;
 --Q22 — Project-wise total expense
---এখানে verified expense_amount ব্যবহার করছি:
 WITH project_cost AS (
     SELECT
         project_id,
@@ -1228,7 +1227,6 @@ INNER JOIN projects p
 ORDER BY ec.number_of_expenses DESC;
 
 --PART 5 — WINDOW FUNCTIONS
---এখানে এবার salary ব্যবহার করছি না, কারণ তোমার employees table-এ salary column নেই।
 --Q24 — Project team-size ranking
 SELECT
     p.project_name,
@@ -1274,7 +1272,6 @@ SELECT
 FROM project_expenses;
 
 --PART 6 — VIEWS
---এগুলো project-এর reusable reporting layer।
 --Q28 — Employee Directory View
 CREATE OR REPLACE VIEW vw_employee_directory AS
 SELECT
@@ -1314,7 +1311,6 @@ SELECT * FROM vw_project_expense_summary;
 
 -- PART 7 — SQL FUNCTIONS
 -- Q31 — Get total expense of a project
--- project_expenses.expense_amount ব্যবহার করছি—এটাই আমাদের actual column।
 CREATE OR REPLACE FUNCTION get_project_total_expense(p_project_id INT)
 RETURNS NUMERIC
 LANGUAGE SQL
@@ -1344,9 +1340,8 @@ AS $$
     WHERE project_id = p_project_id;
 $$;
 SELECT get_project_team_size(1);
---⚙️ PART 8 — STORED PROCEDURE
+-- PART 8 — STORED PROCEDURE
 --Q34 — Update Project Status
---Company-তে project status change করার জন্য procedure।
 CREATE OR REPLACE PROCEDURE update_project_status(
     p_project_id INT,
     p_new_status VARCHAR
@@ -1359,7 +1354,6 @@ BEGIN
     WHERE project_id = p_project_id;
 END;
 $$;
---Test করার আগে current status দেখো:
 SELECT project_id, project_name, project_status
 FROM projects
 WHERE project_id = 7;
@@ -1369,9 +1363,7 @@ CALL update_project_status(7, 'In Progress');
 SELECT project_id, project_name, project_status
 FROM projects
 WHERE project_id = 7;
---🎯 PART 9 — TRIGGER
---এবার একটা real business rule বানাব।
---Project expense কখনো 0 বা negative হওয়া উচিত নয়।
+--PART 9 — TRIGGER
 --Q35 — Prevent Invalid Project Expense
 CREATE OR REPLACE FUNCTION validate_project_expense()
 RETURNS TRIGGER
@@ -1391,13 +1383,11 @@ BEFORE INSERT OR UPDATE
 ON project_expenses
 FOR EACH ROW
 EXECUTE FUNCTION validate_project_expense();
---Test করার দরকার নেই invalid data দিয়ে।
---Structure তৈরি হয়েছে কিনা check:
+
 SELECT trigger_name
 FROM information_schema.triggers
 WHERE event_object_table = 'project_expenses';
---📊 PART 10 — REAL BUSINESS ANALYTICS
---এগুলো portfolio-এর জন্য খুব important।
+--PART 10 — REAL BUSINESS ANALYTICS
 --Q36 — Projects with their team size and total expense
 SELECT
     p.project_name,
@@ -1458,9 +1448,9 @@ GROUP BY
     e.first_name,
     e.last_name
 ORDER BY assigned_asset_count DESC;
---📈 PART 11 — ADVANCED ANALYTICS
+--PART 11 — ADVANCED ANALYTICS
 --Q41 — Project expense vs budget
---এটা interview-এ explain করার মতো query।
+
 SELECT
     p.project_name,
     p.budget,
@@ -1534,22 +1524,21 @@ GROUP BY
     e.first_name,
     e.last_name
 ORDER BY project_count DESC, task_count DESC;
---🧪 PART 12 — FINAL VALIDATION
- --শেষে database-এর overall consistency check করব।
+-- PART 12 — FINAL VALIDATION
 --Q46 — Check orphan employee-project records
 SELECT ep.*
 FROM employee_projects ep
 LEFT JOIN employees e
     ON ep.employee_id = e.employee_id
 WHERE e.employee_id IS NULL;
---Expected: 0 rows.
+
 --Q47 — Check orphan project-expense records
 SELECT pe.*
 FROM project_expenses pe
 LEFT JOIN projects p
     ON pe.project_id = p.project_id
 WHERE p.project_id IS NULL;
---Expected: 0 rows.
+
 --Q48 — Check orphan project-task records
 SELECT pt.*
 FROM project_tasks pt
