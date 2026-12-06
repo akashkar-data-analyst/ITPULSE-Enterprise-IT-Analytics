@@ -41,3 +41,4 @@ Author
 Akash Kar
 ## Dashboard Preview
 ![ITPulse Dashboard](ITPulse%20Dashboard_Overview.png)
+![ITPulse Project and Task Analysis](ITPulse_Project_Task_Analysis.png)
