@@ -39,3 +39,5 @@ To transform structured operational data into meaningful insights and support be
 
 Author
 Akash Kar
+## Dashboard Preview
+![ITPulse Dashboard](ITPulse_Dashboard_Overview.png)
